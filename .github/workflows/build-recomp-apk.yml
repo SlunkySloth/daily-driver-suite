@@ -8,6 +8,9 @@ on:
       - ".github/workflows/build-recomp-apk.yml"
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build-apk:
     runs-on: ubuntu-latest
@@ -28,9 +31,7 @@ jobs:
           distribution: temurin
           java-version: "21"
 
-      - uses: android-actions/setup-android@v3
-
-      - name: Install dependencies and build web bundle
+      - name: Install dependencies and sync Capacitor Android
         run: |
           npm ci
           npm run android:sync
@@ -40,10 +41,23 @@ jobs:
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk ../recomp-planner-v0.1.0.apk
 
       - name: Upload Recomp Planner APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: recomp-planner-android-apk
-          path: recomp-planner/android/app/build/outputs/apk/debug/app-debug.apk
+          path: recomp-planner/recomp-planner-v0.1.0.apk
           retention-days: 30
+
+      - name: Attach APK to GitHub Release v0.1.0
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view v0.1.0 >/dev/null 2>&1; then
+            gh release upload v0.1.0 recomp-planner-v0.1.0.apk --clobber
+          else
+            gh release create v0.1.0 recomp-planner-v0.1.0.apk \
+              --title "Recomp Planner v0.1.0 (Android APK)" \
+              --notes "Standalone offline Android APK for Recomp Planner. Download on your Android phone, tap to install, and enable Install unknown apps if prompted."
+          fi
