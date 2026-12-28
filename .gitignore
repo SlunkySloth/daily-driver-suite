@@ -32,4 +32,11 @@ recomp-planner/android/local.properties
 recomp-planner/android/.gradle/
 recomp-planner/android/app/build/
 recomp-planner/android/build/
+commute-brief/mobile-app/dist/
+commute-brief/mobile-app/.vite/
+commute-brief/mobile-app/android/local.properties
+commute-brief/mobile-app/android/.gradle/
+commute-brief/mobile-app/android/app/build/
+commute-brief/mobile-app/android/build/
+
 

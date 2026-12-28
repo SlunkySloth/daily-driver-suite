@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Subtle inner border frame -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#1E2D47"
+        android:strokeWidth="2"
+        android:pathData="M24,24 L84,24 Q88,24 88,28 L88,80 Q88,84 84,84 L24,84 Q20,84 20,80 L20,28 Q20,24 24,24 Z" />
+    <!-- Electric blue code chevron < -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#38BDF8"
+        android:strokeWidth="5.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M45,40 L31,54 L45,68" />
+    <!-- Electric blue code chevron > -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#38BDF8"
+        android:strokeWidth="5.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M63,40 L77,54 L63,68" />
+    <!-- Precision gold slash / -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#E5B84B"
+        android:strokeWidth="5"
+        android:strokeLineCap="round"
+        android:pathData="M58,36 L50,72" />
+</vector>

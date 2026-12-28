@@ -1,0 +1,10 @@
+{
+  "appId": "io.github.slunkysloth.commutebrief",
+  "appName": "Commute Brief SDE",
+  "webDir": "dist",
+  "backgroundColor": "#080d17",
+  "android": {
+    "backgroundColor": "#080d17",
+    "allowMixedContent": false
+  }
+}

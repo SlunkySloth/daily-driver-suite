@@ -1,0 +1,71 @@
+name: Build Commute Brief SDE Android APK
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "commute-brief/src/commute_brief/curriculum.py"
+      - "commute-brief/mobile-app/**"
+      - ".github/workflows/build-commute-brief-apk.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-commute-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: commute-brief/mobile-app/package-lock.json
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Sync curriculum JSON from Python curriculum.py
+        run: python commute-brief/mobile-app/scripts/sync_curriculum.py
+
+      - name: Test, build web bundle, and sync Capacitor Android
+        working-directory: commute-brief/mobile-app
+        run: |
+          npm ci
+          npm test
+          npm run android:sync
+
+      - name: Compile Commute Brief SDE Android APK
+        working-directory: commute-brief/mobile-app/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk ../commute-brief-sde-v0.1.0.apk
+
+      - name: Upload Commute Brief APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: commute-brief-sde-android-apk
+          path: commute-brief/mobile-app/commute-brief-sde-v0.1.0.apk
+          retention-days: 30
+
+      - name: Publish APK to GitHub Release commute-brief-v0.1.0
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        working-directory: commute-brief/mobile-app
+        run: |
+          if gh release view commute-brief-v0.1.0 >/dev/null 2>&1; then
+            gh release upload commute-brief-v0.1.0 commute-brief-sde-v0.1.0.apk --clobber
+          else
+            gh release create commute-brief-v0.1.0 commute-brief-sde-v0.1.0.apk \
+              --title "Commute Brief SDE v0.1.0 (Android APK)" \
+              --notes "100% offline 40-minute SDE/DSA commute study Android app: 18 deep-dive CS books (OSTEP, DDIA, RL, LLM, Crafting Interpreters), DSA/CP patterns with Python 3 & C++17 templates, SDE interview drills, spaced-repetition flashcards, and local .md/.txt chapter import."
+          fi
