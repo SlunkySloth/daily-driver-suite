@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  python-suite:
+    name: Python (hyprdeck, commute-brief, recomp-lp)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install packages & dev tools
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ./hyprdeck -e ./commute-brief -e ./recomp-planner/python_solver pytest pytest-asyncio ruff
+
+      - name: Lint with ruff
+        run: |
+          ruff check hyprdeck/src hyprdeck/tests commute-brief/src commute-brief/tests recomp-planner/python_solver
+
+      - name: Run pytest
+        run: |
+          pytest hyprdeck/tests -v
+          pytest commute-brief/tests -v
+          pytest recomp-planner/python_solver/test_recomp_lp.py -v
+
+  recomp-pwa:
+    name: Recomp Planner PWA
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: recomp-planner
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: recomp-planner/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Test
+        run: npm test
+
+      - name: Build production PWA
+        run: npm run build

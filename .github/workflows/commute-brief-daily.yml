@@ -1,0 +1,109 @@
+name: Daily 6:45 AM IST Commute Study Brief
+
+on:
+  schedule:
+    # 01:15 UTC == 06:45 AM IST (ready 45 minutes before the 7:30 AM bus)
+    - cron: "15 1 * * *"
+  workflow_dispatch:
+    inputs:
+      date:
+        description: "Override date (YYYY-MM-DD, optional)"
+        required: false
+        default: ""
+      track:
+        description: "Track focus (all | book | dsa | interview)"
+        required: false
+        default: "all"
+      minutes:
+        description: "Target reading duration in minutes"
+        required: false
+        default: "40"
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "commute-brief-pages"
+  cancel-in-progress: false
+
+jobs:
+  generate-brief:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install commute-brief
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ./commute-brief
+
+      - name: Restore study progress & archive cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            commute-brief/.state
+            site
+          key: commute-brief-state-${{ github.run_id }}
+          restore-keys: |
+            commute-brief-state-
+
+      - name: Ingest any books dropped in commute-brief/books/
+        run: |
+          mkdir -p commute-brief/.state
+          shopt -s nullglob
+          for f in commute-brief/books/*.md commute-brief/books/*.txt commute-brief/books/*.epub commute-brief/books/*.pdf; do
+            commute-brief ingest "$f" --library-file commute-brief/.state/ingested_library.json || true
+          done
+
+      - name: Generate 40-minute commute study pack (HTML + EPUB 3 + Obsidian MD)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          TODAY_IST=$(TZ='Asia/Kolkata' date +%Y-%m-%d)
+          PACK_DATE="${{ inputs.date }}"
+          if [ -z "$PACK_DATE" ]; then
+            PACK_DATE="$TODAY_IST"
+          fi
+          commute-brief generate \
+            --date "$PACK_DATE" \
+            --track "${{ inputs.track || 'all' }}" \
+            --minutes "${{ inputs.minutes || '40' }}" \
+            --out-dir ./site \
+            --state-file commute-brief/.state/state.json \
+            --library-file commute-brief/.state/ingested_library.json \
+            --mode auto
+
+      - name: Upload EPUB 3 & Obsidian Markdown bundle artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: commute-brief-${{ github.run_number }}
+          path: |
+            site/*.epub
+            site/*.md
+            site/*.html
+          retention-days: 14
+
+      - name: Configure GitHub Pages
+        id: pages
+        continue-on-error: true
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        if: steps.pages.outcome == 'success'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        if: steps.pages.outcome == 'success'
+        uses: actions/deploy-pages@v4

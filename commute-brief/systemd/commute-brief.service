@@ -1,0 +1,19 @@
+[Unit]
+Description=Generate daily 40-minute 7:30 AM commute study pack (HTML, EPUB 3, Obsidian)
+After=network-online.target ollama.service
+Wants=ollama.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/daily-driver-suite/commute-brief
+Environment=PYTHONUNBUFFERED=1
+Environment=OLLAMA_HOST=http://localhost:11434
+Environment=COMMUTE_BRIEF_OLLAMA_MODEL=qwen2.5-coder:7b
+# Optional: set your Obsidian vault commute folder below
+# Environment=COMMUTE_BRIEF_OBSIDIAN_DIR=%h/Obsidian/Vault/Commute-Brief
+ExecStart=%h/daily-driver-suite/.venv/bin/commute-brief generate --mode auto --minutes 40 --out-dir %h/daily-driver-suite/commute-brief/output
+Nice=10
+IOSchedulingClass=idle
+
+[Install]
+WantedBy=default.target

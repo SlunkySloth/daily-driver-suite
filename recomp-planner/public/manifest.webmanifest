@@ -1,0 +1,17 @@
+{
+  "name": "Recomp Planner — Induction & Air-Fryer Macro Optimizer",
+  "short_name": "Recomp",
+  "description": "Offline-first linear macro optimizer for induction stove and air-fryer body recomposition.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#080d17",
+  "theme_color": "#080d17",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

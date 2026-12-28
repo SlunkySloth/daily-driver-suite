@@ -1,0 +1,11 @@
+[Unit]
+Description=Run commute-brief daily at 06:45 AM local time (ready before 7:30 AM bus)
+
+[Timer]
+OnCalendar=*-*-* 06:45:00
+Persistent=true
+RandomizedDelaySec=60
+Unit=commute-brief.service
+
+[Install]
+WantedBy=timers.target

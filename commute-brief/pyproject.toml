@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "commute-brief"
+version = "0.1.0"
+description = "Hybrid offline/cloud 40-minute 7:30 AM commute study & deep-understanding pipeline (Book Chapters, DSA/CP Patterns, SWE/ML Interview Drills) exporting HTML, EPUB 3, and Obsidian Markdown."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "rich>=13.7.0",
+]
+
+[project.optional-dependencies]
+pdf = ["pypdf>=4.0.0"]
+dev = [
+    "pytest>=8.0.0",
+    "ruff>=0.6.0",
+    "pypdf>=4.0.0",
+]
+
+[project.scripts]
+commute-brief = "commute_brief.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W", "UP", "B"]
+ignore = ["E501"]

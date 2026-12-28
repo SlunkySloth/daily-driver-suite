@@ -1,0 +1,27 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Node / Vite
+node_modules/
+recomp-planner/dist/
+recomp-planner/.vite/
+
+# Generated commute-brief local state & outputs
+commute-brief/output/
+commute-brief/.state/
+*.epub
+
+# OS / Editor
+.DS_Store
+*.swp
+.env
+.env.local
