@@ -25,3 +25,11 @@ commute-brief/.state/
 *.swp
 .env
 .env.local
+
+# Android build outputs
+*.apk
+recomp-planner/android/local.properties
+recomp-planner/android/.gradle/
+recomp-planner/android/app/build/
+recomp-planner/android/build/
+

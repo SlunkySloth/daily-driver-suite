@@ -1,0 +1,49 @@
+name: Build Recomp Planner Android APK
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "recomp-planner/**"
+      - ".github/workflows/build-recomp-apk.yml"
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: recomp-planner
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: recomp-planner/package-lock.json
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Install dependencies and build web bundle
+        run: |
+          npm ci
+          npm run android:sync
+
+      - name: Compile Android APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Upload Recomp Planner APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: recomp-planner-android-apk
+          path: recomp-planner/android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 30

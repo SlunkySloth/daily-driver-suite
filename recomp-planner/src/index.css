@@ -739,9 +739,44 @@ select {
 
 @media (max-width: 560px) {
   .app-shell {
-    padding: 18px 14px 48px;
+    padding: max(20px, env(safe-area-inset-top)) 14px max(52px, env(safe-area-inset-bottom));
+  }
+  .nav-tabs {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .nav-tab {
+    flex: 1 0 auto;
+    white-space: nowrap;
+    padding: 9px 12px;
+  }
+  .day-selector {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .day-btn {
+    min-width: 0;
+    padding: 7px 4px;
   }
   .macro-strip {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+  .macro-tile:last-child {
+    grid-column: 1 / -1;
+  }
+  .food-row-top {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .panel {
+    padding: 14px;
+    overflow-x: auto;
+  }
+  button {
+    -webkit-tap-highlight-color: transparent;
   }
 }

@@ -28,6 +28,18 @@ recomp-lp --day tuesday --run-day
 recomp-lp --weekly-groceries
 ```
 
+## Android APK (Capacitor)
+
+Download the latest prebuilt `recomp-planner-v0.1.0.apk` from the repository's **GitHub Releases** (or the `Build Recomp Planner Android APK` workflow artifact), open it on your Android phone, and allow **Install unknown apps** for your browser/files app.
+
+To rebuild the APK locally (requires Java 21 + Android SDK 35):
+```bash
+cd recomp-planner
+npm install
+npm run android:apk
+# Output: android/app/build/outputs/apk/debug/app-debug.apk
+```
+
 ## Tests
 ```bash
 npm test
